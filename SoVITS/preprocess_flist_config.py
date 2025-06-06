@@ -80,6 +80,7 @@ if __name__ == "__main__":
             wavs = []
 
             futures = []
+            file_paths = []
             for file_name in os.listdir(os.path.join(args.source_dir, speaker)):
                 if not file_name.endswith("wav"):
                     continue
@@ -87,22 +88,23 @@ if __name__ == "__main__":
                     continue
 
                 file_path = "/".join([args.source_dir, speaker, file_name])
-
                 if not pattern.match(file_name):
                     # logger.warning("Detected non-ASCII file name: " + file_path)
                     pass
 
-            #     futures.append(executor.submit(get_wav_duration, file_path))
+                futures.append(executor.submit(get_wav_duration, file_path))
+                file_paths.append(file_path)
 
-            # for future in concurrent.futures.as_completed(futures):
-            #     try:
-            #         duration = future.result()
-            #         if duration < 0.3:
-            #             logger.info("Skip too short audio")
-            #             continue
-            #         wavs.append(file_path)
-            #     except Exception as e:
-            #         logger.error(f"Error processing file: {e}")
+            for i, future in enumerate(concurrent.futures.as_completed(futures)):
+                try:
+                    duration = future.result()
+                    if duration < 0.3:
+                        logger.info("Skip too short audio")
+                        continue
+                    future_index = futures.index(future)
+                    wavs.append(file_paths[future_index])
+                except Exception as e:
+                    logger.error(f"Error processing file: {e}")
 
             shuffle(wavs)
             train += wavs[2:]
