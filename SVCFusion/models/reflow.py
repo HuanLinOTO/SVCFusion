@@ -14,6 +14,7 @@ from SVCFusion.i18n import I
 from SVCFusion.inference.dotdict import DotDict
 from SVCFusion.inference.vocoders import Vocoder
 from SVCFusion.model_utils import get_pretrain_models_form_item, load_pretrained
+from SVCFusion.models.base import BaseSVCModel
 from .common import common_infer_form, ddsp_based_infer_form, common_preprocess_form
 from ReFlowVaeSVC.main import cross_fade, upsample, split
 from ReFlowVaeSVC.reflow.vocoder import Unit2Wav_VAE, load_model_vocoder
@@ -25,7 +26,7 @@ import gradio as gr
 import soundfile as sf
 
 
-class ReflowVAESVCModel:
+class ReflowVAESVCModel(BaseSVCModel):
     model_name = "Reflow-VAE-SVC"
 
     infer_form = {}
@@ -36,6 +37,7 @@ class ReflowVAESVCModel:
 
     model_types = {
         "cascade": I.reflow.model_types.cascade,
+        "vocoder": I.common_infer.vocoder_label,
     }
 
     def get_config(*args):

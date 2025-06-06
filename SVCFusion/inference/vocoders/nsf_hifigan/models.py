@@ -297,9 +297,9 @@ class Generator(torch.nn.Module):
         self.h = h
         self.num_kernels = len(h.resblock_kernel_sizes)
         self.num_upsamples = len(h.upsample_rates)
-        self.mini_nsf = h.mini_nsf
+        self.mini_nsf = getattr(h, 'mini_nsf', False)
 
-        if h.mini_nsf:
+        if self.mini_nsf:
             self.source_sr = h.sampling_rate / int(np.prod(h.upsample_rates[2:]))
             self.upp = int(np.prod(h.upsample_rates[:2]))
         else:
@@ -327,7 +327,7 @@ class Generator(torch.nn.Module):
                 zip(h.resblock_kernel_sizes, h.resblock_dilation_sizes)
             ):
                 self.resblocks.append(resblock(h, ch, k, d))
-            if not h.mini_nsf:
+            if not self.mini_nsf:
                 if i + 1 < len(h.upsample_rates):  #
                     stride_f0 = int(np.prod(h.upsample_rates[i + 1 :]))
                     self.noise_convs.append(
